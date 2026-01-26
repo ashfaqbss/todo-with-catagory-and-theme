@@ -61,47 +61,52 @@ export const HomeScreen = () => {
 
     return (
         <ThemedView style={styles.container}>
-            <View style={styles.header}>
-                <FilterButton label="All" value="all" />
-                <FilterButton label="Active" value="active" />
-                <FilterButton label="Done" value="completed" />
-            </View>
-
-            <FlatList
-                data={filteredTodos}
-                keyExtractor={(item) => item.id}
-                renderItem={({ item }) => (
-                    <TodoItem
-                        todo={item}
-                        onToggle={toggleTodo}
-                        onDelete={removeTodo}
-                        onUpdate={updateTodo}
-                    />
-                )}
-                contentContainerStyle={styles.list}
-                ListEmptyComponent={
-                    <View style={styles.empty}>
-                        <ThemedText style={{ color: colors.subtext }}>No tasks found</ThemedText>
-                    </View>
-                }
-            />
-
             <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
-                style={[styles.inputContainer, { backgroundColor: colors.background, borderTopColor: colors.border }]}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+                keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 80}
+                style={{ flex: 1 }}
             >
-                <Input
-                    placeholder="Add a new task..."
-                    value={text}
-                    onChangeText={setText}
-                    onSubmitEditing={handleAdd}
+                <View style={styles.header}>
+                    <FilterButton label="All" value="all" />
+                    <FilterButton label="Active" value="active" />
+                    <FilterButton label="Done" value="completed" />
+                </View>
+
+                <FlatList
+                    data={filteredTodos}
+                    keyExtractor={(item) => item.id}
+                    renderItem={({ item }) => (
+                        <TodoItem
+                            todo={item}
+                            onToggle={toggleTodo}
+                            onDelete={removeTodo}
+                            onUpdate={updateTodo}
+                        />
+                    )}
+                    contentContainerStyle={styles.list}
+                    style={{ flex: 1 }}
+                    ListEmptyComponent={
+                        <View style={styles.empty}>
+                            <ThemedText style={{ color: colors.subtext }}>No tasks found</ThemedText>
+                        </View>
+                    }
                 />
-                <Button
-                    title="+"
-                    onPress={handleAdd}
-                    style={{ width: 48, height: 48, paddingHorizontal: 0, marginLeft: 4 }}
-                />
+
+                <View
+                    style={[styles.inputContainer, { backgroundColor: colors.background, borderTopColor: colors.border }]}
+                >
+                    <Input
+                        placeholder="Add a new task..."
+                        value={text}
+                        onChangeText={setText}
+                        onSubmitEditing={handleAdd}
+                    />
+                    <Button
+                        title="+"
+                        onPress={handleAdd}
+                        style={{ width: 48, height: 48, paddingHorizontal: 0, marginLeft: 4 }}
+                    />
+                </View>
             </KeyboardAvoidingView>
         </ThemedView>
     );
