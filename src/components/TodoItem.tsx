@@ -31,6 +31,15 @@ export const TodoItem = ({ todo, onToggle, onDelete, onUpdate }: TodoItemProps) 
         }
     };
 
+    const getPriorityColor = (p?: string) => {
+        switch (p) {
+            case 'high': return '#FF3B30';
+            case 'medium': return '#FF9500';
+            case 'low': return '#34C759';
+            default: return 'transparent';
+        }
+    };
+
     return (
         <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <TouchableOpacity
@@ -56,17 +65,40 @@ export const TodoItem = ({ todo, onToggle, onDelete, onUpdate }: TodoItemProps) 
                     />
                 ) : (
                     <TouchableOpacity onPress={() => setIsEditing(true)}>
-                        <ThemedText
-                            style={[
-                                styles.text,
-                                todo.completed && { textDecorationLine: 'line-through', color: colors.subtext }
-                            ]}
-                        >
-                            {todo.text}
-                        </ThemedText>
-                        <ThemedText variant="caption" style={{ marginTop: 4 }}>
-                            {new Date(todo.createdAt).toLocaleDateString()}
-                        </ThemedText>
+                        <View style={styles.row}>
+                            <ThemedText
+                                style={[
+                                    styles.text,
+                                    todo.completed && { textDecorationLine: 'line-through', color: colors.subtext }
+                                ]}
+                            >
+                                {todo.text}
+                            </ThemedText>
+                        </View>
+
+                        <View style={styles.metaRow}>
+                            {todo.priority && (
+                                <View style={[styles.badge, { backgroundColor: getPriorityColor(todo.priority) + '20' }]}>
+                                    <ThemedText style={{ color: getPriorityColor(todo.priority), fontSize: 10, fontWeight: 'bold', textTransform: 'capitalize' }}>
+                                        {todo.priority}
+                                    </ThemedText>
+                                </View>
+                            )}
+
+                            {todo.category && (
+                                <View style={[styles.badge, { backgroundColor: colors.border }]}>
+                                    <ThemedText style={{ color: colors.subtext, fontSize: 10 }}>
+                                        {todo.category}
+                                    </ThemedText>
+                                </View>
+                            )}
+
+                            {todo.dueDate && (
+                                <ThemedText variant="caption" style={{ color: colors.subtext, marginLeft: 4 }}>
+                                    📅 {new Date(todo.dueDate).toLocaleDateString()}
+                                </ThemedText>
+                            )}
+                        </View>
                     </TouchableOpacity>
                 )}
             </View>
@@ -103,6 +135,22 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
+    },
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 4,
+    },
+    metaRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        marginTop: 2,
+    },
+    badge: {
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        borderRadius: 4,
     },
     input: {
         fontSize: 16,
