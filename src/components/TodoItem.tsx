@@ -95,9 +95,10 @@ export const TodoItem = ({ todo, onToggle, onDelete, onUpdate }: TodoItemProps) 
 
                             {todo.dueDate && (
                                 <ThemedText variant="caption" style={{ color: colors.subtext, marginLeft: 4 }}>
-                                    📅 {new Date(todo.dueDate).toLocaleDateString()}
+                                    📅 {new Date(todo.dueDate).toLocaleString()}
                                 </ThemedText>
                             )}
+
                         </View>
                     </TouchableOpacity>
                 )}
