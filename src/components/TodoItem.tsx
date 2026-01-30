@@ -36,7 +36,7 @@ export const TodoItem = ({ todo, onToggle, onDelete, onUpdate }: TodoItemProps) 
             case 'high': return '#FF3B30';
             case 'medium': return '#FF9500';
             case 'low': return '#34C759';
-            default: return 'transparent';
+            default: return primaryColor;
         }
     };
 

@@ -6,13 +6,14 @@ import { ThemedText } from './ThemedText';
 interface InputProps extends TextInputProps {
     label?: string;
     error?: string;
+    containerStyle?: object;
 }
 
-export const Input = ({ label, error, style, ...props }: InputProps) => {
+export const Input = ({ label, error, style, containerStyle, ...props }: InputProps) => {
     const { colors, primaryColor } = useTheme();
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, containerStyle]}>
             {label && <ThemedText style={styles.label}>{label}</ThemedText>}
             <TextInput
                 style={[
@@ -35,7 +36,7 @@ export const Input = ({ label, error, style, ...props }: InputProps) => {
 
 const styles = StyleSheet.create({
     container: {
-        marginBottom: 16,
+        width: '100%',
     },
     label: {
         marginBottom: 8,
@@ -45,7 +46,9 @@ const styles = StyleSheet.create({
     input: {
         height: 48,
         borderWidth: 1,
-        width: 320,
+        // width: 320,
+        width: '100%',
+        flexGrow: 1,
         borderRadius: 8,
         paddingHorizontal: 16,
         fontSize: 16,

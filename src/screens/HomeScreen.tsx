@@ -8,40 +8,37 @@ import { ThemedText } from '../components/ThemedText';
 import { Input } from '../components/Input';
 import { TodoItem } from '../components/TodoItem';
 import { AddTodoModal } from '../components/AddTodoModal';
+import { FilterModal } from '../components/FilterModal';
 import { useTodoStore } from '../store/todoStore';
 import { useTheme } from '../hooks/useTheme';
 
 export const HomeScreen = () => {
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-    const { todos, toggleTodo, removeTodo, updateTodo, filter, setFilter } = useTodoStore();
+    const {
+        todos,
+        toggleTodo,
+        removeTodo,
+        updateTodo,
+        filter,
+        categoryFilter,
+        priorityFilter
+    } = useTodoStore();
     const { colors, primaryColor } = useTheme();
-    const [isModalVisible, setModalVisible] = useState(false);
+
+    const [isAddModalVisible, setAddModalVisible] = useState(false);
+    const [isFilterModalVisible, setFilterModalVisible] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
     const filteredTodos = todos.filter((todo) => {
         const matchesSearch = todo.text.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesFilter = filter === 'active' ? !todo.completed : filter === 'completed' ? todo.completed : true;
-        return matchesSearch && matchesFilter;
+        const matchesStatus = filter === 'active' ? !todo.completed : filter === 'completed' ? todo.completed : true;
+        const matchesCategory = categoryFilter ? todo.category === categoryFilter : true;
+        const matchesPriority = priorityFilter ? todo.priority === priorityFilter : true;
+
+        return matchesSearch && matchesStatus && matchesCategory && matchesPriority;
     });
 
-    const FilterButton = ({ label, value }: { label: string; value: typeof filter }) => (
-        <TouchableOpacity
-            onPress={() => setFilter(value)}
-            style={[
-                styles.filterButton,
-                filter === value && { backgroundColor: primaryColor + '20' },
-            ]}
-        >
-            <ThemedText
-                style={{
-                    fontWeight: filter === value ? 'bold' : 'normal',
-                    color: filter === value ? primaryColor : colors.subtext,
-                }}
-            >
-                {label}
-            </ThemedText>
-        </TouchableOpacity>
-    );
+    const activeFiltersCount = (categoryFilter ? 1 : 0) + (priorityFilter ? 1 : 0) + (filter !== 'all' ? 1 : 0);
 
     React.useLayoutEffect(() => {
         navigation.setOptions({
@@ -56,17 +53,25 @@ export const HomeScreen = () => {
     return (
         <ThemedView style={styles.container}>
             <View style={styles.header}>
-                <Input
-                    placeholder="Search tasks..."
-                    value={searchQuery}
-                    onChangeText={setSearchQuery}
-                    style={{ marginBottom: 0, height: 40 }}
-                />
-            </View>
-            <View style={styles.filters}>
-                <FilterButton label="All" value="all" />
-                <FilterButton label="Active" value="active" />
-                <FilterButton label="Done" value="completed" />
+                <View style={styles.searchRow}>
+                    <Input
+                        containerStyle={{ width: '75%' }}
+                        placeholder="Search tasks..."
+                        value={searchQuery}
+                        onChangeText={setSearchQuery}
+                    />
+                    <TouchableOpacity
+                        onPress={() => setFilterModalVisible(true)}
+                        style={[
+                            styles.filterBtn,
+                            { borderColor: colors.border, backgroundColor: activeFiltersCount > 0 ? primaryColor + '20' : 'transparent' }
+                        ]}
+                    >
+                        <ThemedText style={{ fontWeight: 'bold', color: activeFiltersCount > 0 ? primaryColor : colors.subtext }}>
+                            Filters {activeFiltersCount > 0 ? `(${activeFiltersCount})` : ''}
+                        </ThemedText>
+                    </TouchableOpacity>
+                </View>
             </View>
 
             <FlatList
@@ -85,20 +90,30 @@ export const HomeScreen = () => {
                 ListEmptyComponent={
                     <View style={styles.empty}>
                         <ThemedText style={{ color: colors.subtext }}>No tasks found</ThemedText>
+                        {(activeFiltersCount > 0 || searchQuery) && (
+                            <ThemedText variant="caption" style={{ color: colors.subtext, marginTop: 8 }}>
+                                Try modifying your filters
+                            </ThemedText>
+                        )}
                     </View>
                 }
             />
 
             <TouchableOpacity
                 style={[styles.fab, { backgroundColor: primaryColor }]}
-                onPress={() => setModalVisible(true)}
+                onPress={() => setAddModalVisible(true)}
             >
                 <ThemedText style={{ color: '#fff', fontSize: 24, fontWeight: 'bold' }}>+</ThemedText>
             </TouchableOpacity>
 
             <AddTodoModal
-                visible={isModalVisible}
-                onClose={() => setModalVisible(false)}
+                visible={isAddModalVisible}
+                onClose={() => setAddModalVisible(false)}
+            />
+
+            <FilterModal
+                visible={isFilterModalVisible}
+                onClose={() => setFilterModalVisible(false)}
             />
         </ThemedView>
     );
@@ -112,15 +127,19 @@ const styles = StyleSheet.create({
         padding: 16,
         paddingBottom: 0,
     },
-    filters: {
+    searchRow: {
         flexDirection: 'row',
-        padding: 16,
-        gap: 12,
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
     },
-    filterButton: {
-        paddingVertical: 6,
-        paddingHorizontal: 12,
-        borderRadius: 16,
+    filterBtn: {
+        height: 45,
+        paddingHorizontal: 8,
+        borderRadius: 8,
+        borderWidth: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     list: {
         padding: 16,

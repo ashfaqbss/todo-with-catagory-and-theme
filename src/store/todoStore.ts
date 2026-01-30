@@ -7,21 +7,27 @@ export interface Todo {
     text: string;
     completed: boolean;
     createdAt: number;
-    category?: string;
-    priority?: 'low' | 'medium' | 'high';
+    category: string;
+    priority: string;
     dueDate?: number;
 }
 
 interface TodoState {
     todos: Todo[];
     categories: string[];
+    priorities: string[];
     addTodo: (todo: Omit<Todo, 'id' | 'createdAt' | 'completed'>) => void;
     toggleTodo: (id: string) => void;
     removeTodo: (id: string) => void;
     updateTodo: (id: string, text: string) => void;
     filter: 'all' | 'active' | 'completed';
+    categoryFilter?: string;
+    priorityFilter?: string;
     setFilter: (filter: 'all' | 'active' | 'completed') => void;
+    setCategoryFilter: (category?: string) => void;
+    setPriorityFilter: (priority?: string) => void;
     addCategory: (category: string) => void;
+    addPriority: (priority: string) => void;
 }
 
 export const useTodoStore = create<TodoState>()(
@@ -29,7 +35,10 @@ export const useTodoStore = create<TodoState>()(
         (set) => ({
             todos: [],
             categories: ['General', 'Work', 'Personal', 'Shopping'],
+            priorities: ['Low', 'Medium', 'High'],
             filter: 'all',
+            categoryFilter: undefined,
+            priorityFilter: undefined,
             addTodo: (todoData) =>
                 set((state) => ({
                     todos: [
@@ -37,8 +46,6 @@ export const useTodoStore = create<TodoState>()(
                             id: Date.now().toString(),
                             completed: false,
                             createdAt: Date.now(),
-                            category: todoData.category || 'General',
-                            priority: todoData.priority || 'medium',
                             ...todoData,
                         },
                         ...state.todos,
@@ -61,10 +68,18 @@ export const useTodoStore = create<TodoState>()(
                     ),
                 })),
             setFilter: (filter) => set({ filter }),
+            setCategoryFilter: (category) => set({ categoryFilter: category }),
+            setPriorityFilter: (priority) => set({ priorityFilter: priority }),
             addCategory: (category) =>
-                set((state) => ({
-                    categories: [...state.categories, category],
-                })),
+                set((state) => {
+                    if (category.length > 20 || state.categories.includes(category)) return state;
+                    return { categories: [...state.categories, category] };
+                }),
+            addPriority: (priority) =>
+                set((state) => {
+                    if (priority.length > 20 || state.priorities.includes(priority)) return state;
+                    return { priorities: [...state.priorities, priority] };
+                }),
         }),
         {
             name: 'todo-storage',
